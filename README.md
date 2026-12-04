@@ -43,7 +43,7 @@ All amounts are whole paise. Money movement endpoints require an `Idempotency-Ke
 
 | Method and path | Purpose | Request body | Response body |
 |---|---|---|---|
-| `POST /accounts` | Create an account | `{ "username": "alice" }` | `{ "id": 1, "username": "alice", "balance": 0, "isEnabled": true, "createdAt": "..." }` |
+| `POST /accounts` | Create an account | `{ "username": "Alice Smith" }` | `{ "id": 1, "username": "Alice Smith", "balance": 0, "isEnabled": true, "createdAt": "..." }` |
 | `POST /accounts/:id/deposit` | Deposit to an account | `{ "amount": 50000 }` | `{ "type": "deposit", "accountId": 1, "amount": 50000, "balance": 50000, "createdAt": "..." }` |
 | `POST /accounts/:id/withdraw` | Withdraw from an account | `{ "amount": 20000 }` | `{ "type": "withdraw", "accountId": 1, "amount": 20000, "balance": 30000, "createdAt": "..." }` |
 | `POST /transfers` | Transfer between accounts | `{ "fromAccountId": 1, "toAccountId": 2, "amount": 10000 }` | `{ "type": "transfer", "fromAccountId": 1, "toAccountId": 2, "amount": 10000, "fromBalance": 20000, "toBalance": 10000, "createdAt": "..." }` |

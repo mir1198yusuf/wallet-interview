@@ -125,8 +125,8 @@ function validateBody(body: unknown): ValidationResult {
 }
 
 function validateUsername(raw: unknown): ValidationResult {
-  if (typeof raw !== 'string' || !/^[a-z0-9_]{3,100}$/.test(raw)) {
-    return { error: 'username must be 3–100 characters: a-z, 0-9 or _' };
+  if (typeof raw !== 'string' || raw.length < 3 || raw.length > 100) {
+    return { error: 'username must be 3–100 characters' };
   }
   return { error: null };
 }

@@ -33,9 +33,9 @@
   <h2>API Playground &amp; Database Records</h2>
   <p>Amounts are entered in whole paise. Re-send a request with the same key to see idempotency replay.</p>
   <div class="grid">
-    <section class="card" data-method="POST" data-path="/accounts" data-body='{"username":"asha"}'>
+    <section class="card" data-method="POST" data-path="/accounts" data-body='{"username":"Alice Smith"}'>
       <h2>Create account</h2><p><code>POST /accounts</code></p>
-      <label>JSON body<textarea class="body">{ "username": "asha" }</textarea></label><button class="send">Send</button><pre class="result">No request yet</pre>
+      <label>JSON body<textarea class="body">{ "username": "Alice Smith" }</textarea></label><button class="send">Send</button><pre class="result">No request yet</pre>
     </section>
     <section class="card" data-method="POST" data-path="/accounts/{id}/deposit" data-keyed="true" data-body='{"amount":50000}'>
       <h2>Deposit</h2><p><code>POST /accounts/:id/deposit</code></p>
@@ -60,6 +60,21 @@
   <script>
     const money = (paise) => `₹${(paise / 100).toFixed(2)}`;
     const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+    function generateIdempotencyKey() {
+      const browserCrypto = globalThis.crypto;
+      if (typeof browserCrypto?.randomUUID === 'function') return browserCrypto.randomUUID();
+
+      const bytes = new Uint8Array(16);
+      if (typeof browserCrypto?.getRandomValues === 'function') {
+        browserCrypto.getRandomValues(bytes);
+      } else {
+        for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+      }
+      bytes[6] = (bytes[6] & 0x0f) | 0x40;
+      bytes[8] = (bytes[8] & 0x3f) | 0x80;
+      const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+      return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+    }
     async function refreshTables() {
       const [accounts, transactions] = await Promise.all([fetch('/accounts').then((r) => r.json()), fetch('/transactions').then((r) => r.json())]);
       document.querySelector('#accounts').innerHTML = accounts.map((a) => `<tr><td>${a.id}</td><td>${escapeHtml(a.username)}</td><td>${a.balance}</td><td>${money(a.balance)}</td><td>${a.isEnabled}</td><td>${escapeHtml(a.createdAt)}</td></tr>`).join('');
@@ -68,7 +83,7 @@
     document.querySelectorAll('.card').forEach((card) => {
       const body = card.querySelector('.body');
       if (body) body.value = JSON.stringify(JSON.parse(card.dataset.body), null, 2);
-      card.querySelector('.new-key')?.addEventListener('click', () => { card.querySelector('.key').value = crypto.randomUUID(); });
+      card.querySelector('.new-key')?.addEventListener('click', () => { card.querySelector('.key').value = generateIdempotencyKey(); });
       card.querySelector('.send').addEventListener('click', async () => {
         const path = card.dataset.path.replace('{id}', encodeURIComponent(card.querySelector('.id')?.value ?? ''));
         const headers = {};
