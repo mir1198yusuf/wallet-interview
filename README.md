@@ -43,7 +43,7 @@ All amounts are whole paise. Money movement endpoints require an `Idempotency-Ke
 
 | Method and path | Purpose | Request body | Response body |
 |---|---|---|---|
-| `POST /accounts` | Create an account | `{ "username": "asha" }` | `{ "id": 1, "username": "asha", "balance": 0, "isEnabled": true, "createdAt": "..." }` |
+| `POST /accounts` | Create an account | `{ "username": "alice" }` | `{ "id": 1, "username": "alice", "balance": 0, "isEnabled": true, "createdAt": "..." }` |
 | `POST /accounts/:id/deposit` | Deposit to an account | `{ "amount": 50000 }` | `{ "type": "deposit", "accountId": 1, "amount": 50000, "balance": 50000, "createdAt": "..." }` |
 | `POST /accounts/:id/withdraw` | Withdraw from an account | `{ "amount": 20000 }` | `{ "type": "withdraw", "accountId": 1, "amount": 20000, "balance": 30000, "createdAt": "..." }` |
 | `POST /transfers` | Transfer between accounts | `{ "fromAccountId": 1, "toAccountId": 2, "amount": 10000 }` | `{ "type": "transfer", "fromAccountId": 1, "toAccountId": 2, "amount": 10000, "fromBalance": 20000, "toBalance": 10000, "createdAt": "..." }` |
@@ -69,7 +69,7 @@ The playground is one plain HTML file with inline CSS and JavaScript. It is for 
 
 - Use PostgreSQL with row-level locks so unrelated transfers can write concurrently without locking the whole database.
 - Add authentication and authorization. The server listens on all network interfaces, so anyone who can reach it can create accounts and move money.
-- Add HTTPS, including certificate provisioning and renewal, before exposing the service publicly.
+- Add HTTPS support for API traffic.
 - Add explicit migration up/down commands so individual migrations can be applied or rolled back as needed, instead of always running all pending migrations.
 - Move SQL out of the service functions into a focused data-access layer, such as repositories or an ORM, so database queries are not scattered through the business logic.
 - Add a detailed root `AGENTS.md` with the architecture, commands, conventions, and constraints so future coding agents have the project context they need.
