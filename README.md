@@ -33,10 +33,6 @@ The `pretest` script runs `npm install` automatically. The test suite covers mon
 
 SQLite uses WAL mode and `synchronous=FULL`; committed writes are persisted to the database file on disk.
 
-## Links
-
-- **Live application (EC2):** To be added
-
 ## Core APIs
 
 All amounts are whole paise. Money movement endpoints require an `Idempotency-Key` header.
