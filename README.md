@@ -69,6 +69,7 @@ The playground is one plain HTML file with inline CSS and JavaScript. It is for 
 
 - Use PostgreSQL with row-level locks so unrelated transfers can write concurrently without locking the whole database.
 - Add authentication and authorization. The server listens on all network interfaces, so anyone who can reach it can create accounts and move money.
+- Add HTTPS, including certificate provisioning and renewal, before exposing the service publicly.
 - Add explicit migration up/down commands so individual migrations can be applied or rolled back as needed, instead of always running all pending migrations.
 - Move SQL out of the service functions into a focused data-access layer, such as repositories or an ORM, so database queries are not scattered through the business logic.
 - Add a detailed root `AGENTS.md` with the architecture, commands, conventions, and constraints so future coding agents have the project context they need.
