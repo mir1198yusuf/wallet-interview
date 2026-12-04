@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wallet service test page</title>
+  <style>
+    :root { color-scheme: light; font: 16px/1.45 system-ui, sans-serif; color: #18212f; background: #f3f6fa; }
+    body { max-width: 1120px; margin: 2rem auto; padding: 0 1rem 3rem; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .repo-link { color: #185abd; font-weight: 600; }
+    h1, h2 { margin-bottom: .5rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; }
+    section, .card { background: white; border: 1px solid #dce3ec; border-radius: 10px; padding: 1rem; }
+    label { display: block; margin: .6rem 0; font-size: .9rem; }
+    input, textarea, button { box-sizing: border-box; font: inherit; }
+    input, textarea { display: block; width: 100%; margin-top: .25rem; padding: .5rem; border: 1px solid #b7c2d0; border-radius: 5px; }
+    textarea { min-height: 76px; font-family: ui-monospace, monospace; }
+    button { cursor: pointer; padding: .45rem .75rem; border: 0; border-radius: 5px; background: #185abd; color: white; }
+    button.secondary { background: #536273; }
+    pre { overflow: auto; background: #f4f6f8; padding: .65rem; border-radius: 5px; white-space: pre-wrap; }
+    table { width: 100%; border-collapse: collapse; margin: .75rem 0 2rem; background: white; }
+    th, td { text-align: left; padding: .55rem; border-bottom: 1px solid #dce3ec; }
+    @media (max-width: 650px) { table { display: block; overflow-x: auto; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <h1>Wallet service</h1>
+    <!-- Replace OWNER/REPOSITORY with the actual GitHub repository URL. -->
+    <a class="repo-link" href="https://github.com/OWNER/REPOSITORY#readme" target="_blank" rel="noreferrer">API list on GitHub</a>
+  </header>
+  <h2>API Playground &amp; Database Records</h2>
+  <p>Amounts are entered in whole paise. Re-send a request with the same key to see idempotency replay.</p>
+  <div class="grid">
+    <section class="card" data-method="POST" data-path="/accounts" data-body='{"username":"asha"}'>
+      <h2>Create account</h2><p><code>POST /accounts</code></p>
+      <label>JSON body<textarea class="body">{ "username": "asha" }</textarea></label><button class="send">Send</button><pre class="result">No request yet</pre>
+    </section>
+    <section class="card" data-method="POST" data-path="/accounts/{id}/deposit" data-keyed="true" data-body='{"amount":50000}'>
+      <h2>Deposit</h2><p><code>POST /accounts/:id/deposit</code></p>
+      <label>Account id<input class="id" value="1"></label><label>Idempotency-Key<input class="key"></label><button class="new-key secondary">Generate new key</button>
+      <label>JSON body<textarea class="body">{ "amount": 50000 }</textarea></label><button class="send">Send</button><pre class="result">No request yet</pre>
+    </section>
+    <section class="card" data-method="POST" data-path="/accounts/{id}/withdraw" data-keyed="true" data-body='{"amount":20000}'>
+      <h2>Withdraw</h2><p><code>POST /accounts/:id/withdraw</code></p>
+      <label>Account id<input class="id" value="1"></label><label>Idempotency-Key<input class="key"></label><button class="new-key secondary">Generate new key</button>
+      <label>JSON body<textarea class="body">{ "amount": 20000 }</textarea></label><button class="send">Send</button><pre class="result">No request yet</pre>
+    </section>
+    <section class="card" data-method="POST" data-path="/transfers" data-keyed="true" data-body='{"fromAccountId":1,"toAccountId":2,"amount":10000}'>
+      <h2>Transfer</h2><p><code>POST /transfers</code></p><label>Idempotency-Key<input class="key"></label><button class="new-key secondary">Generate new key</button>
+      <label>JSON body<textarea class="body">{ "fromAccountId": 1, "toAccountId": 2, "amount": 10000 }</textarea></label><button class="send">Send</button><pre class="result">No request yet</pre>
+    </section>
+    <section class="card" data-method="GET" data-path="/accounts/{id}">
+      <h2>Get account</h2><p><code>GET /accounts/:id</code></p><label>Account id<input class="id" value="1"></label><button class="send">Send</button><pre class="result">No request yet</pre>
+    </section>
+  </div>
+  <h2>Accounts</h2><table><thead><tr><th>Id</th><th>Username</th><th>Balance (paise)</th><th>Balance (₹)</th><th>Enabled</th><th>Created at</th></tr></thead><tbody id="accounts"></tbody></table>
+  <h2>Transactions</h2><table><thead><tr><th>Id</th><th>Type</th><th>From</th><th>To</th><th>Amount (paise / ₹)</th><th>Idempotency key</th><th>Created at</th></tr></thead><tbody id="transactions"></tbody></table>
+  <script>
+    const money = (paise) => `₹${(paise / 100).toFixed(2)}`;
+    const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+    async function refreshTables() {
+      const [accounts, transactions] = await Promise.all([fetch('/accounts').then((r) => r.json()), fetch('/transactions').then((r) => r.json())]);
+      document.querySelector('#accounts').innerHTML = accounts.map((a) => `<tr><td>${a.id}</td><td>${escapeHtml(a.username)}</td><td>${a.balance}</td><td>${money(a.balance)}</td><td>${a.isEnabled}</td><td>${escapeHtml(a.createdAt)}</td></tr>`).join('');
+      document.querySelector('#transactions').innerHTML = transactions.map((t) => `<tr><td>${t.id}</td><td>${escapeHtml(t.type)}</td><td>${escapeHtml(t.fromUsername || '—')}</td><td>${escapeHtml(t.toUsername || '—')}</td><td>${t.amount} / ${money(t.amount)}</td><td>${escapeHtml(t.idempotencyKey || '—')}</td><td>${escapeHtml(t.createdAt)}</td></tr>`).join('');
+    }
+    document.querySelectorAll('.card').forEach((card) => {
+      const body = card.querySelector('.body');
+      if (body) body.value = JSON.stringify(JSON.parse(card.dataset.body), null, 2);
+      card.querySelector('.new-key')?.addEventListener('click', () => { card.querySelector('.key').value = crypto.randomUUID(); });
+      card.querySelector('.send').addEventListener('click', async () => {
+        const path = card.dataset.path.replace('{id}', encodeURIComponent(card.querySelector('.id')?.value ?? ''));
+        const headers = {};
+        if (body) headers['Content-Type'] = 'application/json';
+        if (card.dataset.keyed) headers['Idempotency-Key'] = card.querySelector('.key').value;
+        try {
+          const response = await fetch(path, { method: card.dataset.method, headers, ...(body ? { body: body.value } : {}) });
+          const text = await response.text(); let payload;
+          try { payload = JSON.parse(text); } catch { payload = text; }
+          const replayHeader = response.headers.get('Idempotent-Replayed');
+          const sections = [`Status: ${response.status}`];
+          if (replayHeader !== null) sections.push(`Headers\nIdempotent-Replayed: ${replayHeader}`);
+          sections.push(`Response body\n${JSON.stringify(payload, null, 2)}`);
+          card.querySelector('.result').textContent = sections.join('\n\n');
+        } catch (error) { card.querySelector('.result').textContent = String(error); }
+        await refreshTables();
+      });
+    });
+    refreshTables();
+  </script>
+</body>
+</html>

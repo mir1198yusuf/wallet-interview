@@ -1,0 +1,24 @@
+{
+  "name": "wallet-service",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "check-node": "node --disable-warning=ExperimentalWarning scripts/check-node.mjs",
+    "migrate": "node --disable-warning=ExperimentalWarning --import tsx src/migrate.ts",
+    "dev": "tsx watch src/server.ts",
+    "prestart": "npm install",
+    "start": "node --disable-warning=ExperimentalWarning scripts/check-node.mjs && node --disable-warning=ExperimentalWarning --import tsx src/migrate.ts && node --disable-warning=ExperimentalWarning --import tsx src/server.ts",
+    "pretest": "npm install",
+    "test": "node --disable-warning=ExperimentalWarning scripts/check-node.mjs && node --disable-warning=ExperimentalWarning --import ./scripts/test-env.mjs --import tsx --test test/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": { "express": "^5.1.0" },
+  "devDependencies": {
+    "@types/express": "^5.0.3",
+    "@types/node": "^22.15.30",
+    "tsx": "^4.20.3",
+    "typescript": "^5.8.3"
+  }
+}
